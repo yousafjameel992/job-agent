@@ -1,29 +1,31 @@
 name: Job Agent
+
 on:
   schedule:
-    - cron: '0 3 * * *'
+    - cron: "0 3 * * *"
   workflow_dispatch:
 
 permissions:
   contents: write
 
 jobs:
-  run:
+  run-agent:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.11'
+          python-version: "3.12"
       - run: pip install -r requirements.txt
       - run: python agent.py
         env:
           EMAIL_FROM: ${{ secrets.EMAIL_FROM }}
           EMAIL_TO: ${{ secrets.EMAIL_TO }}
           EMAIL_PASSWORD: ${{ secrets.EMAIL_PASSWORD }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
       - run: |
           git config user.name "job-agent"
-          git config user.email "agent@github.com"
+          git config user.email "job-agent@github.com"
           git add seen.json
-          git commit -m "update seen jobs" || echo "nothing new"
+          git diff --cached --quiet || git commit -m "Update seen jobs"
           git push
