@@ -3,17 +3,27 @@ from email.message import EmailMessage
 from urllib.parse import quote
 
 QUERIES = [
-    "DVM jobs Pakistan fresh",
-    "veterinary officer jobs Pakistan",
-    "MPhil pathology jobs Pakistan",
+    "DVM jobs Pakistan fresh -India",
+    "veterinary officer jobs Pakistan -India",
+    "MPhil pathology jobs Pakistan -India",
     "lecturer veterinary pathology Pakistan",
     "research officer livestock Pakistan jobs",
-    "veterinary jobs PPSC FPSC",
+    "veterinary jobs PPSC FPSC Punjab",
     "animal health jobs Pakistan DVM",
     "poultry veterinarian jobs Pakistan",
     "diagnostic laboratory jobs pathology Pakistan",
     "18 years education jobs Pakistan fresh",
     "16 years education jobs Pakistan fresh",
+    "FAO jobs Pakistan animal health",
+    "FAO Pakistan veterinary jobs",
+    "WHO jobs Pakistan One Health",
+    "WHO Pakistan AMR jobs",
+    "UN jobs Pakistan livestock veterinary",
+    "UNDP UNICEF jobs Pakistan health",
+    "One Health jobs Pakistan",
+    "zoonotic diseases jobs Pakistan",
+    "epidemiology jobs Pakistan veterinary",
+    "World Bank jobs Pakistan livestock",
 ]
 
 GOOD = {
@@ -22,10 +32,26 @@ GOOD = {
     "fresh": 3, "lecturer": 3, "research officer": 3,
     "livestock": 3, "animal health": 3, "poultry": 2,
     "diagnostic": 2, "laboratory": 2, "dera ghazi khan": 3, "dg khan": 3,
+    "pakistan": 3, "punjab": 2, "lahore": 2, "karachi": 2,
+    "islamabad": 2, "faisalabad": 2, "multan": 2, "peshawar": 2,
+    "fao": 4, "who": 3, "undp": 3, "unicef": 3, "un jobs": 3,
+    "one health": 5, "zoonotic": 5, "amr": 4, "antimicrobial": 4,
+    "epidemiology": 4, "surveillance": 3,
 }
 
 BAD = ["mbbs", "fcps", "nurse", "10 years experience",
-       "15 years experience", "retired"]
+       "15 years experience", "retired",
+       "india", "indian", "delhi", "mumbai", "bangalore", "bengaluru",
+       "chennai", "kolkata", "pune", "ahmedabad", "uttar pradesh",
+       "maharashtra", "karnataka", "tamil nadu", "gujarat",
+       "rajasthan", "haryana", "kerala", "naukri",
+       "bangladesh", "nepal", "sri lanka", "afghanistan", "kenya",
+       "ethiopia", "nigeria", "geneva", "rome italy", "bangkok"]
+
+PAKISTAN_WORDS = ["pakistan", "punjab", "ppsc", "fpsc", "lahore",
+                  "karachi", "islamabad", "faisalabad", "multan",
+                  "peshawar", "quetta", "sindh", "khyber", "balochistan",
+                  "dera ghazi khan", "dg khan", "rawalpindi", "gujranwala"]
 
 seen_file = "seen.json"
 seen = set(json.load(open(seen_file))) if os.path.exists(seen_file) else set()
@@ -37,10 +63,14 @@ for q in QUERIES:
         text = (item.title + " " + getattr(item, "summary", "")).lower()
         if item.link in seen:
             continue
+        if ".in/" in item.link or item.link.endswith(".in"):
+            continue
         if any(b in text for b in BAD):
             continue
+        if not any(p in text for p in PAKISTAN_WORDS):
+            continue
         score = sum(v for k, v in GOOD.items() if k in text)
-        if score >= 4:
+        if score >= 5:
             jobs.append((score, item.title, item.link))
             seen.add(item.link)
 
@@ -48,8 +78,8 @@ jobs.sort(reverse=True)
 json.dump(list(seen), open(seen_file, "w"))
 
 if jobs:
-    body = "New jobs for DVM + MPhil Pathology (Fresh)\n\n"
-    for score, title, link in jobs[:20]:
+    body = "New jobs for DVM + MPhil Pathology - Pakistan only (Govt + WHO/FAO/UN)\n\n"
+    for score, title, link in jobs[:25]:
         body += f"[{score} match] {title}\n{link}\n\n"
 
     msg = EmailMessage()
